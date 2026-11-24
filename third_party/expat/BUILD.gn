@@ -25,6 +25,14 @@ if (skia_use_system_expat) {
     ]
 
     public = [ "$_src/expat/lib/expat.h" ]
+
+    # expat 2.11.0 asks embedders to compile it with -fno-strict-aliasing, because it has strict
+    # aliasing violations that compilers do not detect and may miscompile with optimizations.
+    # MSVC and clang-cl do not optimize based on strict aliasing.
+    if (!is_win) {
+      cflags = [ "-fno-strict-aliasing" ]
+    }
+
     sources = [
       "$_src/expat/lib/ascii.h",
       "$_src/expat/lib/asciitab.h",
