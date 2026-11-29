@@ -19,6 +19,9 @@ Environment Variables:
 
   GIT_SYNC_DEPS_QUIET: if set to non-empty string, suppress messages.
 
+  GIT_SYNC_DEPS_SKIP_FETCH_GN: if set to non-empty string, do not run
+  bin/fetch-gn, for builds that bring their own gn binary.
+
 Git Config:
   To disable syncing of a single repository:
       cd path/to/repository
@@ -260,6 +263,7 @@ def main(argv):
   deps_file_path = os.environ.get('GIT_SYNC_DEPS_PATH', DEFAULT_DEPS_PATH)
   verbose = not bool(os.environ.get('GIT_SYNC_DEPS_QUIET', False))
   skip_emsdk = bool(os.environ.get('GIT_SYNC_DEPS_SKIP_EMSDK', False))
+  skip_fetch_gn = bool(os.environ.get('GIT_SYNC_DEPS_SKIP_FETCH_GN', False))
   shallow = not ('--deep' in argv)
 
   if '--help' in argv or '-h' in argv:
@@ -267,9 +271,10 @@ def main(argv):
     return 1
 
   git_sync_deps(deps_file_path, argv, shallow, verbose)
-  subprocess.check_call(
-      [sys.executable,
-       os.path.join(os.path.dirname(deps_file_path), 'bin', 'fetch-gn')])
+  if not skip_fetch_gn:
+    subprocess.check_call(
+        [sys.executable,
+         os.path.join(os.path.dirname(deps_file_path), 'bin', 'fetch-gn')])
   if not skip_emsdk:
     subprocess.check_call(
         [sys.executable,
