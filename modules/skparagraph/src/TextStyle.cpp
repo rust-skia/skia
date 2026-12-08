@@ -25,8 +25,13 @@ bool shapeWithSameFont(const TextStyle& a, const TextStyle& b) {
 }
 }  // namespace
 
+// rust-skia: A WebAssembly module that never calls `__wasm_call_ctors` itself, such as one that
+// wasm-bindgen processes, runs the static initializers again on every call into it. The pointer is
+// null before the first run, so later runs keep the families instead of allocating new ones.
 const std::vector<SkString>* TextStyle::kDefaultFontFamilies =
-        new std::vector<SkString>{SkString(DEFAULT_FONT_FAMILY)};
+        TextStyle::kDefaultFontFamilies
+                ? TextStyle::kDefaultFontFamilies
+                : new std::vector<SkString>{SkString(DEFAULT_FONT_FAMILY)};
 
 TextStyle TextStyle::cloneForPlaceholder() {
     TextStyle result;
